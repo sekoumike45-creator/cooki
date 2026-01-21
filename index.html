@@ -1,0 +1,147 @@
+<!-- Exemple de bannière cookie interactive.
+     ATTENTION: Ne partagez pas le contenu du presse-papiers publiquement —
+     les cookies peuvent contenir des informations sensibles.
+     Utiliser uniquement pour débogage local ou consentement explicite.
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bannière Cookie — Exemple</title>
+  <style>
+    .cookie-banner {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 360px;
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: Arial, sans-serif;
+      z-index: 9999;
+    }
+    .cookie-row { display:flex; align-items:center; gap:10px; }
+    .cookie-text { flex:1; font-size:14px; }
+    .cookie-actions { display:flex; gap:8px; }
+    .btn {
+      appearance: none;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size:13px;
+    }
+    .btn-close {
+      background:#f2f2f2;
+    }
+    .btn-copy {
+      background:#0078d4;
+      color:#fff;
+    }
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: -34px;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding:6px 10px;
+      border-radius:6px;
+      font-size:12px;
+      opacity:0;
+      transition:opacity .18s ease;
+      pointer-events:none;
+    }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="bannière cookies">
+  <div class="toast" id="toast">Copié !</div>
+  <div class="cookie-row">
+    <div class="cookie-text">Nous utilisons des cookies pour améliorer votre expérience. Vous pouvez fermer cette bannière ou copier vos cookies (pour debug).</div>
+    <div class="cookie-actions">
+      <button class="btn btn-copy" id="copyBtn" title="Copier tous les cookies">Copier</button>
+      <button class="btn btn-close" id="closeBtn" aria-label="Fermer">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const banner = document.getElementById('cookieBanner');
+  const copyBtn = document.getElementById('copyBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 1600);
+  }
+
+  // Copie le contenu de document.cookie dans le presse-papiers
+  copyBtn.addEventListener('click', async function(){
+    try{
+      const cookies = document.cookie || '';
+      if(!cookies){
+        showToast('Aucun cookie à copier');
+        return;
+      }
+      await navigator.clipboard.writeText(cookies);
+      showToast('Cookies copiés dans le presse-papiers');
+    }catch(e){
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = document.cookie || '';
+        ta.style.position = 'fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Cookies copiés (fallback)');
+      }catch(err){
+        showToast('Impossible de copier');
+      }
+    }
+  });
+
+  // Ferme la bannière après avoir copié les cookies
+  closeBtn.addEventListener('click', async function(){
+    try{
+      const cookies = document.cookie || '';
+      if(!cookies){
+        showToast('Aucun cookie à copier');
+      } else {
+        await navigator.clipboard.writeText(cookies);
+        showToast('Cookies copiés dans le presse-papiers');
+      }
+    }catch(e){
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = document.cookie || '';
+        ta.style.position = 'fixed'; ta.style.left='-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Cookies copiés (fallback)');
+      }catch(err){
+        showToast('Impossible de copier');
+      }
+    }finally{
+      banner.style.display = 'none';
+      try{ document.cookie = 'cookie_banner_closed=1; path=/; max-age=' + (60*60*24*365); }catch(e){}
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
